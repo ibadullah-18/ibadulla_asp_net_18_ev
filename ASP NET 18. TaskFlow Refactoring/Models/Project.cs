@@ -10,6 +10,11 @@ public class Project
 
     public DateTimeOffset CreatedAt { get; set; }
     public DateTimeOffset? UpdatedAt { get; set; }
+    public bool IsApproved { get; set; } = false;
+    public DateTimeOffset? ApprovedAt { get; set; }
+    public string? ApprovedByUserId { get; set; }
+    public ApplicationUser? ApprovedByUser { get; set; }
+
 
     public IEnumerable<TaskItem> Tasks { get; set; } = new List<TaskItem>();
 

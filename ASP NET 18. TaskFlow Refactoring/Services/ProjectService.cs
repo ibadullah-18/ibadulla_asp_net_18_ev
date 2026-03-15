@@ -85,24 +85,30 @@ public class ProjectService : IProjectService
         return true;
     }
 
-    public async Task<IEnumerable<ProjectResponseDto>> GetAllForUserAsync(
-        string userId, 
-        IList<string> roles)
+    public async Task<IEnumerable<ProjectResponseDto>> GetAllForUserAsync(string userId, IList<string> roles)
     {
         IQueryable<Project> query = _context.Projects
-                                    .Include(p => p.Tasks);
+            .Include(p => p.Tasks)
+            .Include(p => p.Members);
 
-        if (roles.Contains("Admin")) { }
-        else if(roles.Contains("Manager"))
+        if (roles.Contains("Admin"))
         {
-            query = query.Where(p => p.OwnerId == userId || p.Members.Any(m => m.UserId == userId));
+            
+        }
+        else if (roles.Contains("Manager"))
+        {
+            query = query.Where(p =>
+                p.OwnerId == userId ||
+                (p.Members.Any(m => m.UserId == userId) && p.IsApproved));
         }
         else
         {
-            query = query.Where(p => p.Members.Any(m => m.UserId == userId));
+            query = query.Where(p =>
+                p.Members.Any(m => m.UserId == userId)
+                && p.IsApproved);
         }
-        var projects = await query.ToListAsync();
 
+        var projects = await query.ToListAsync();
         return _mapper.Map<IEnumerable<ProjectResponseDto>>(projects);
     }
 
@@ -197,5 +203,34 @@ public class ProjectService : IProjectService
         await _context.SaveChangesAsync();
 
         return _mapper.Map<ProjectResponseDto>(updatedProject);
+    }
+
+    public async Task<ProjectResponseDto?> ApproveAsync(int id, string adminUserId, bool isApproved)
+    {
+        var project = await _context.Projects
+            .Include(p => p.Tasks)
+            .FirstOrDefaultAsync(p => p.Id == id);
+
+        if (project is null)
+            return null;
+
+        project.IsApproved = isApproved;
+
+        if (isApproved)
+        {
+            project.ApprovedAt = DateTimeOffset.UtcNow;
+            project.ApprovedByUserId = adminUserId;
+        }
+        else
+        {
+            project.ApprovedAt = null;
+            project.ApprovedByUserId = null;
+        }
+
+        project.UpdatedAt = DateTimeOffset.UtcNow;
+
+        await _context.SaveChangesAsync();
+
+        return _mapper.Map<ProjectResponseDto>(project);
     }
 }

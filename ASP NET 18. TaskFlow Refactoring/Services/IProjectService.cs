@@ -15,5 +15,6 @@ namespace ASP_NET_18._TaskFlow_Refactoring.Services
         Task<IEnumerable<AvailableUserDto>> GetAvailableUsersToAddAsync(int projectId);
         Task<bool> AddMemberAsync(int projectId, string userIdOrEmail);
         Task<bool> RemoveMemberAsync(int projectId, string userId);
+        Task<ProjectResponseDto?> ApproveAsync(int id, string adminUserId, bool isApproved);
     }
 }

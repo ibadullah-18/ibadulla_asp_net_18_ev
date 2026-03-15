@@ -261,4 +261,22 @@ public class ProjectsController : ControllerBase
         return NoContent();
     }
 
+    [HttpPatch("{id:int}/approve")]
+    [Authorize(Policy = "AdminOnly")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> Approve(int id, [FromBody] ApproveProjectRequest request)
+    {
+        var project = await _projectService.ApproveAsync(id, UserId!, request.IsApproved);
+
+        if (project is null)
+            return NotFound(ApiResponse.ErrorResponse($"Project with ID {id} not found"));
+
+        var message = request.IsApproved
+            ? "Project approved successfully"
+            : "Project approval removed successfully";
+
+        return Ok(ApiResponse<ProjectResponseDto>.SuccessResponse(project, message));
+    }
+
 }

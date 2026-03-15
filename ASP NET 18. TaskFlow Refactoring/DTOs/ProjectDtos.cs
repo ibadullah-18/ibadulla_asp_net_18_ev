@@ -7,6 +7,9 @@ public class ProjectResponseDto
     public string Description { get; set; } = string.Empty;
     public int TaskCount { get; set; }
     public string OwnerId { get; set; } = string.Empty;
+    public bool IsApproved { get; set; }
+    public DateTimeOffset? ApprovedAt { get; set; }
+    public string? ApprovedByUserId { get; set; }
 }
 
 public class CreateProjectRequest
@@ -65,4 +68,9 @@ public class AddProjectMemberRequest
 {
     public string? UserId { get; set; }
     public string? Email { get; set; }
+}
+
+public class ApproveProjectRequest
+{
+    public bool IsApproved { get; set; } = true;
 }

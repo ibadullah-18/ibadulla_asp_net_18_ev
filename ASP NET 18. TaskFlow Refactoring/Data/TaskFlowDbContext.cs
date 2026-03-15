@@ -39,6 +39,22 @@ public class TaskFlowDbContext : IdentityDbContext<ApplicationUser>
                     .WithMany()
                     .HasForeignKey(p => p.OwnerId)
                     .OnDelete(DeleteBehavior.Restrict);
+                project.Property(p => p.IsApproved)
+                    .IsRequired()
+                    .HasDefaultValue(false);
+
+                project.Property(p => p.ApprovedByUserId)
+                    .HasMaxLength(450);
+
+                project.HasOne(p => p.Owner)
+                    .WithMany()
+                    .HasForeignKey(p => p.OwnerId)
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                project.HasOne(p => p.ApprovedByUser)
+                    .WithMany()
+                    .HasForeignKey(p => p.ApprovedByUserId)
+                    .OnDelete(DeleteBehavior.Restrict);
             }
             );
 
